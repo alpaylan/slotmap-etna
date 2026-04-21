@@ -508,6 +508,18 @@ fn hg_draw_u32(tc: &TestCase) -> u32 {
     tc.draw(hgen::integers::<u64>().min_value(0).max_value(u32::MAX as u64)) as u32
 }
 
+// Biased idx generator for property_key_data_debug_format: ~10% chance of
+// returning the null sentinel u32::MAX, otherwise a uniform u32. Without this
+// bias hegel virtually never hits the null path (1/2^32 uniform probability).
+fn hg_draw_kd_idx(tc: &TestCase) -> u32 {
+    let sel = tc.draw(hgen::integers::<u64>().min_value(0).max_value(9));
+    if sel == 0 {
+        u32::MAX
+    } else {
+        hg_draw_u32(tc)
+    }
+}
+
 fn hg_draw_u64(tc: &TestCase) -> u64 {
     tc.draw(hgen::integers::<u64>().min_value(0).max_value(u64::MAX))
 }
@@ -527,7 +539,7 @@ fn run_hegel_property(property: &str) -> Outcome {
         "KeyDataDebugFormat" => {
             Hegel::new(|tc: TestCase| {
                 HG_COUNTER.fetch_add(1, Ordering::Relaxed);
-                let idx = hg_draw_u32(&tc);
+                let idx = hg_draw_kd_idx(&tc);
                 let ver = hg_draw_u32(&tc);
                 let cex = format!("(idx={} version_seed={})", idx, ver);
                 let out = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
