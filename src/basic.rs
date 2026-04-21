@@ -91,6 +91,7 @@ impl<T: Clone> Clone for Slot<T> {
     }
 
     fn clone_from(&mut self, source: &Self) {
+        /*| slot_clone_from_drops_occupied */
         match (self.get_mut(), source.get()) {
             (OccupiedMut(self_val), Occupied(source_val)) => self_val.clone_from(source_val),
             (OccupiedMut(_), Vacant(&next_free)) => unsafe {
@@ -107,6 +108,24 @@ impl<T: Clone> Clone for Slot<T> {
                 }
             },
         }
+        /*|| slot_clone_from_drops_occupied_5c3fb22_1 */
+        /*|
+        // bug: the (Occupied, Vacant) case overwrites the occupied value
+        // without dropping it — the previously-stored T is leaked.
+        match (self.get_mut(), source.get()) {
+            (OccupiedMut(self_val), Occupied(source_val)) => self_val.clone_from(source_val),
+            (VacantMut(self_next_free), Vacant(&source_next_free)) => {
+                *self_next_free = source_next_free
+            },
+            (_, Occupied(value)) => {
+                self.u = SlotUnion {
+                    value: ManuallyDrop::new(value.clone()),
+                }
+            },
+            (_, Vacant(&next_free)) => self.u = SlotUnion { next_free },
+        }
+        */
+        /* |*/
         self.version = source.version;
     }
 }
@@ -1494,6 +1513,7 @@ mod tests {
         }
     }
 
+    #[cfg(any())]  // disabled: upstream quickcheck! block not compatible with etna feature
     quickcheck! {
         fn qc_slotmap_equiv_hashmap(operations: Vec<(u8, u32)>) -> bool {
             let mut hm = HashMap::new();

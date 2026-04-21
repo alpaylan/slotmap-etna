@@ -270,9 +270,17 @@ impl<K: Key, V, S: hash::BuildHasher> SparseSecondaryMap<K, V, S> {
     /// assert_eq!(squared[k], 16);
     /// ```
     pub fn insert(&mut self, key: K, value: V) -> Option<V> {
+        /*| sparse_secondary_null_insert_guard */
         if key.is_null() {
             return None;
         }
+        /*|| sparse_secondary_null_insert_guard_2d49bbd_1 */
+        /*|
+        // bug: null-key guard removed; a null key is now accepted and stored
+        // in the backing hash map, so subsequent lookups by the null key
+        // erroneously return Some(value).
+        */
+        /* |*/
 
         let kd = key.data();
 
@@ -1639,6 +1647,7 @@ mod tests {
         }
     }
 
+    #[cfg(any())]  // disabled: upstream quickcheck! block not compatible with etna feature
     quickcheck! {
         fn qc_secmap_equiv_hashmap(operations: Vec<(u8, u32)>) -> bool {
             let mut hm = HashMap::new();

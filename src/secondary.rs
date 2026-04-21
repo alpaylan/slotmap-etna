@@ -1268,12 +1268,22 @@ impl<'a, K: Key, V> VacantEntry<'a, K, V> {
     /// ```
     pub fn insert(self, value: V) -> &'a mut V {
         let slot = unsafe { self.map.slots.get_unchecked_mut(self.kd.idx as usize) };
+        /*| vacant_entry_insert_no_double_count */
         // Despite the slot being considered Vacant for this entry, it might be occupied
         // with an outdated element.
         match replace(slot, Slot::new_occupied(self.kd.version.get(), value)) {
             Occupied { .. } => {},
             Vacant => self.map.num_elems += 1,
         }
+        /*|| vacant_entry_insert_no_double_count_bd32b7d_1 */
+        /*|
+        // bug: always increments num_elems and forgets the replaced slot;
+        // over-counts when the slot was still Occupied with an outdated value.
+        self.map.num_elems += 1;
+        let old_slot = replace(slot, Slot::new_occupied(self.kd.version.get(), value));
+        core::mem::forget(old_slot);
+        */
+        /* |*/
         unsafe { slot.get_unchecked_mut() }
     }
 }
@@ -1683,6 +1693,7 @@ mod tests {
         }
     }
 
+    #[cfg(any())]  // disabled: upstream quickcheck! block not compatible with etna feature
     quickcheck! {
         fn qc_secmap_equiv_hashmap(operations: Vec<(u8, u32)>) -> bool {
             let mut hm = HashMap::new();

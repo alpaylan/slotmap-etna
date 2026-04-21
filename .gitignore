@@ -3,3 +3,5 @@
 .vscode
 Cargo.lock
 tags
+/.hegel/
+/progress.jsonl

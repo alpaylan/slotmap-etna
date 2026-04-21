@@ -207,6 +207,9 @@ pub mod secondary;
 pub mod sparse_secondary;
 pub(crate) mod util;
 
+#[cfg(feature = "std")]
+pub mod etna;
+
 use core::fmt::{self, Debug, Formatter};
 use core::hash::{Hash, Hasher};
 use core::num::NonZeroU32;
@@ -295,11 +298,17 @@ impl KeyData {
 
 impl Debug for KeyData {
     fn fmt(&self, f: &mut Formatter) -> fmt::Result {
+        /*| kd_debug_null_format */
         if self.is_null() {
             f.write_str("null")
         } else {
             write!(f, "{}v{}", self.idx, self.version.get())
         }
+        /*|| kd_debug_null_format_226c22a_1 */
+        /*|
+        write!(f, "{}v{}", self.idx, self.version.get())
+        */
+        /* |*/
     }
 }
 
