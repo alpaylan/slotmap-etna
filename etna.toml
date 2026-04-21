@@ -8,9 +8,10 @@
 #   - grep -rn "fn witness_.*_case_" tests/        (witness tests)
 #
 # Base commit for this workload is HEAD of master on this tree
-# (2d56154b9b628f7d7a506f24ebc4f55a13ec8fed, "Version 1.1.1."). Every
-# etna/<variant> branch is base + exactly one marauder converted to its
-# functional form (or an env var M_<variant>=active flip).
+# (21b849f77784c50d1508465e150b83e7137adffd, "etna: set up workload scaffold,
+# properties, witnesses, and runner"). Every etna/<variant> branch is base +
+# exactly one marauder converted to its functional form (or an env var
+# M_<variant>=active flip).
 
 name = "slotmap"
 language = "Rust"
