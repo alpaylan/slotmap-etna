@@ -1,0 +1,17 @@
+# marauders: name=kd_debug_null_format
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -298,11 +298,7 @@
+ 
+ impl Debug for KeyData {
+     fn fmt(&self, f: &mut Formatter) -> fmt::Result {
+-        if self.is_null() {
+-            f.write_str("null")
+-        } else {
+-            write!(f, "{}v{}", self.idx, self.version.get())
+-        }
++        write!(f, "{}v{}", self.idx, self.version.get())
+     }
+ }
+ 

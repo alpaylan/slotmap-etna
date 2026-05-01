@@ -1,0 +1,17 @@
+# marauders: name=sparse_secondary_null_insert_guard
+diff --git a/src/sparse_secondary.rs b/src/sparse_secondary.rs
+--- a/src/sparse_secondary.rs
++++ b/src/sparse_secondary.rs
+@@ -270,9 +270,9 @@
+     /// assert_eq!(squared[k], 16);
+     /// ```
+     pub fn insert(&mut self, key: K, value: V) -> Option<V> {
+-        if key.is_null() {
+-            return None;
+-        }
++        // bug: null-key guard removed; a null key is now accepted and stored
++        // in the backing hash map, so subsequent lookups by the null key
++        // erroneously return Some(value).
+ 
+         let kd = key.data();
+ 
