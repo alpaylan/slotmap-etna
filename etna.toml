@@ -20,7 +20,8 @@ commit_subjects = ["Update Debug impl for KeyData to nicely format nulls. (#141)
 summary = "`KeyData::fmt` printed the raw `{idx}v{version}` pair, so the null sentinel (`idx = u32::MAX`, `version = 1`) rendered as `\"4294967295v1\"` in debug output instead of the expected `\"null\"`. The fix branches on `is_null()` and emits the `\"null\"` string for the sentinel key."
 
 [tasks.injection]
-kind = "marauders"
+kind = "patch"
+patch = "patches/kd_debug_null_format_226c22a_1.patch"
 files = ["src/lib.rs"]
 locations = [{ file = "src/lib.rs", line = 301 }]
 
@@ -51,7 +52,8 @@ commit_subjects = ["Reject insertion of null keys into secondary maps."]
 summary = "`SparseSecondaryMap::insert` accepted the null key, storing it in the backing `HashMap<u32, Slot<V>>`; subsequent queries for the null key then returned the inserted value, violating the documented \"null keys never map to anything\" invariant. The fix adds an early `if key.is_null() { return None; }` guard."
 
 [tasks.injection]
-kind = "marauders"
+kind = "patch"
+patch = "patches/sparse_secondary_null_insert_guard_2d49bbd_1.patch"
 files = ["src/sparse_secondary.rs"]
 locations = [{ file = "src/sparse_secondary.rs", line = 273 }]
 
@@ -77,7 +79,8 @@ commit_subjects = ["Fixed possible memory leak in secondary::VacantEntry::insert
 summary = "`VacantEntry::insert` unconditionally incremented `num_elems` and `mem::forget`-ed the replaced slot, so inserting over a stale-occupied slot both leaked the previous value and double-counted it in `len()`. The fix matches on the previous slot state and only increments the counter when the slot was truly vacant."
 
 [tasks.injection]
-kind = "marauders"
+kind = "patch"
+patch = "patches/vacant_entry_insert_no_double_count_bd32b7d_1.patch"
 files = ["src/secondary.rs"]
 locations = [{ file = "src/secondary.rs", line = 1271 }]
 
@@ -103,7 +106,8 @@ commit_subjects = ["Fix memory leak and panic issue in clone_from. (#137)"]
 summary = "`SlotMap::clone_from` overwrote an Occupied destination slot with a Vacant source slot by writing a new `SlotUnion { next_free }` directly into the destination union, leaving the old `ManuallyDrop<T>` never dropped. The fix adds an explicit `(OccupiedMut, Vacant)` arm that calls `ManuallyDrop::drop` before reusing the slot."
 
 [tasks.injection]
-kind = "marauders"
+kind = "patch"
+patch = "patches/slot_clone_from_drops_occupied_5c3fb22_1.patch"
 files = ["src/basic.rs"]
 locations = [{ file = "src/basic.rs", line = 94 }]
 

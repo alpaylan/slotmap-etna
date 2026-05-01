@@ -1,0 +1,22 @@
+# marauders: name=vacant_entry_insert_no_double_count
+diff --git a/src/secondary.rs b/src/secondary.rs
+--- a/src/secondary.rs
++++ b/src/secondary.rs
+@@ -1268,12 +1268,11 @@
+     /// ```
+     pub fn insert(self, value: V) -> &'a mut V {
+         let slot = unsafe { self.map.slots.get_unchecked_mut(self.kd.idx as usize) };
+-        // Despite the slot being considered Vacant for this entry, it might be occupied
+-        // with an outdated element.
+-        match replace(slot, Slot::new_occupied(self.kd.version.get(), value)) {
+-            Occupied { .. } => {},
+-            Vacant => self.map.num_elems += 1,
+-        }
++        // bug: always increments num_elems and forgets the replaced slot;
++        // over-counts when the slot was still Occupied with an outdated value.
++        self.map.num_elems += 1;
++        let old_slot = replace(slot, Slot::new_occupied(self.kd.version.get(), value));
++        core::mem::forget(old_slot);
+         unsafe { slot.get_unchecked_mut() }
+     }
+ }
